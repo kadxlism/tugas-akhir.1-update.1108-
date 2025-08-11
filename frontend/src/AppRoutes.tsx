@@ -150,16 +150,6 @@ const AppRoutes = () => {
         }
       />
       <Route
-        path="/assign"
-        element={
-          <RequireAdmin>
-            <Layout>
-              <AssignUser />
-            </Layout>
-          </RequireAdmin>
-        }
-      />
-      <Route
         path="/admin/users"
         element={
           <RequireAdmin>

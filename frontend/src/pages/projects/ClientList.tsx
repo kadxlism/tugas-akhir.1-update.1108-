@@ -1,85 +1,111 @@
-import { useState } from "react";
-import Modal from "@/components/Modal";
+import React, { useState, useEffect } from "react";
+import { useAppData } from "@/contexts/AppDataContext";
+
+type Client = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+const LOCAL_KEY = "clients_data";
+
+const defaultClients: Client[] = [
+  { id: 1, name: "ajdnaj", email: "adwha@gmail.com" },
+  { id: 2, name: "", email: "" },
+];
 
 const ClientList = () => {
-  const [clients] = useState([
-    { id: 1, company_name: "PT. Maju Mundur", owner_name: "Budi", phone: "08123456789", category: "IT", package: "Gold" },
-    { id: 2, company_name: "CV. Sukses Selalu", owner_name: "Siti", phone: "08234567890", category: "Konsultan", package: "Silver" },
-    { id: 3, company_name: "UD. Jaya Abadi", owner_name: "Andi", phone: "08345678901", category: "Manufaktur", package: "Bronze" },
-  ]);
+  const { clients, setClients } = useAppData();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editClient, setEditClient] = useState<Client | null>(null);
-  const [formData, setFormData] = useState({
-    company_name: "",
-    owner_name: "",
-    phone: "",
-    category: "",
-    package: "",
-  });
+  const [form, setForm] = useState({ name: "", email: "" });
 
-  const handleEdit = (client: Client) => {
-    setEditClient(client);
-    setFormData({
-      company_name: client.company_name,
-      owner_name: client.owner_name,
-      phone: client.phone,
-      category: client.category,
-      package: client.package,
-    });
+  // Load clients from localStorage on mount
+  useEffect(() => {
+    const stored = localStorage.getItem(LOCAL_KEY);
+    if (stored) {
+      setClients(JSON.parse(stored));
+    } else {
+      setClients(defaultClients);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(defaultClients));
+    }
+  }, []);
+
+  // Save clients to localStorage whenever clients change
+  useEffect(() => {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(clients));
+  }, [clients]);
+
+  const handleAdd = () => {
+    setEditClient(null);
+    setForm({ name: "", email: "" });
     setIsModalOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleEdit = (client: Client) => {
+    setEditClient(client);
+    setForm({ name: client.name, email: client.email });
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (id: number) => {
+    setClients((prev) => prev.filter((c) => c.id !== id));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editClient) {
-      // Update logic here
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === editClient.id ? { ...c, ...form } : c
+        )
+      );
     } else {
-      // Create logic here
+      const newClient: Client = {
+        id: Date.now(),
+        name: form.name,
+        email: form.email,
+      };
+      setClients((prev) => [...prev, newClient]);
     }
     setIsModalOpen(false);
-    setEditClient(null);
   };
 
   return (
     <div className="p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold">Clients</h2>
+      <div className="flex justify-between mb-4">
+        <h2 className="text-xl font-bold">Clients</h2>
         <button
-          onClick={() => {
-            setEditClient(null);
-            setFormData({ company_name: "", owner_name: "", phone: "", category: "", package: "" });
-            setIsModalOpen(true);
-          }}
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          onClick={handleAdd}
+          className="bg-blue-500 text-white px-4 py-2 rounded"
         >
-          + Add Client
+          Add Client
         </button>
       </div>
-
-      <table className="w-full bg-white rounded shadow">
+      <table className="w-full border">
         <thead>
-          <tr className="bg-gray-100">
-            <th className="p-2">Company</th>
-            <th className="p-2">Owner</th>
-            <th className="p-2">Phone</th>
-            <th className="p-2">Category</th>
-            <th className="p-2">Package</th>
-            <th className="p-2">Actions</th>
+          <tr>
+            <th className="border px-2 py-1">Name</th>
+            <th className="border px-2 py-1">Email</th>
+            <th className="border px-2 py-1">Actions</th>
           </tr>
         </thead>
         <tbody>
-          {clients.map((c) => (
-            <tr key={c.id} className="border-t">
-              <td className="p-2">{c.company_name}</td>
-              <td className="p-2">{c.owner_name}</td>
-              <td className="p-2">{c.phone}</td>
-              <td className="p-2">{c.category}</td>
-              <td className="p-2">{c.package}</td>
-              <td className="p-2 flex gap-2">
-                <button onClick={() => handleEdit(c)} className="text-blue-600 hover:underline">
+          {clients.map((client) => (
+            <tr key={client.id}>
+              <td className="border px-2 py-1">{client.name}</td>
+              <td className="border px-2 py-1">{client.email}</td>
+              <td className="border px-2 py-1">
+                <button
+                  onClick={() => handleEdit(client)}
+                  className="bg-yellow-400 px-2 py-1 rounded mr-2"
+                >
                   Edit
                 </button>
-                <button onClick={() => handleDelete(c.id)} className="text-red-600 hover:underline">
+                <button
+                  onClick={() => handleDelete(client.id)}
+                  className="bg-red-500 text-white px-2 py-1 rounded"
+                >
                   Delete
                 </button>
               </td>
@@ -88,29 +114,49 @@ const ClientList = () => {
         </tbody>
       </table>
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editClient ? "Edit Client" : "Add Client"}
-      >
-        <form onSubmit={handleSubmit} className="space-y-3">
-          {["company_name", "owner_name", "phone", "category", "package"].map((field) => (
-            <input
-              key={field}
-              placeholder={field.replace("_", " ")}
-              value={(formData as any)[field]}
-              onChange={(e) => setFormData({ ...formData, [field]: e.target.value })}
-              className="border p-2 w-full rounded"
-            />
-          ))}
-          <button
-            type="submit"
-            className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 w-full"
-          >
-            Save
-          </button>
-        </form>
-      </Modal>
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded shadow-md w-80">
+            <h3 className="text-lg font-bold mb-2">
+              {editClient ? "Edit Client" : "Add Client"}
+            </h3>
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <input
+                type="text"
+                placeholder="Name"
+                className="border px-2 py-1 w-full"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+              />
+              <input
+                type="email"
+                placeholder="Email"
+                className="border px-2 py-1 w-full"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                required
+              />
+              <div className="flex justify-end space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-3 py-1 rounded border"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-green-500 text-white px-4 py-1 rounded"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

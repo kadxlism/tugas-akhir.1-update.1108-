@@ -1,5 +1,6 @@
 <?php
   $manifest = json_decode(file_get_contents(public_path('build/.vite/manifest.json')), true);
+  $main = $manifest['src/main.tsx'];
 ?>
 
 <!DOCTYPE html>
@@ -10,7 +11,14 @@
   <title>React in Laravel</title>
 
   
-  <script type="module" src="<?php echo e(asset('build/' . $manifest['src/main.tsx']['file'])); ?>" defer></script>
+  <?php if(isset($main['css'])): ?>
+    <?php $__currentLoopData = $main['css']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $cssFile): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+      <link rel="stylesheet" href="<?php echo e(asset('build/' . $cssFile)); ?>">
+    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+  <?php endif; ?>
+
+  
+  <script type="module" src="<?php echo e(asset('build/' . $main['file'])); ?>" defer></script>
 </head>
 <body>
   <div id="root"></div>

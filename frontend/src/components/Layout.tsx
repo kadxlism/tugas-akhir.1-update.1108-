@@ -31,7 +31,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
               <Link to="/time-tracker" className="block py-2 px-3 rounded hover:bg-gray-200">
                 Time Tracker
               </Link>
-              <Link to="/assign-user" className="block py-2 px-3 rounded hover:bg-gray-200">
+              <Link to="/assign" className="block py-2 px-3 rounded hover:bg-gray-200">
                 Assign Users
               </Link>
             </>

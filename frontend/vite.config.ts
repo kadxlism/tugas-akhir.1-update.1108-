@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import tailwindcss from '@tailwindcss/vite'
 
-export default defineConfig({
-  plugins: [react()],
+export default {
+  plugins: [tailwindcss()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
@@ -17,4 +18,4 @@ export default defineConfig({
       input: path.resolve(__dirname, 'src/main.tsx'),
     },
   },
-});
+};

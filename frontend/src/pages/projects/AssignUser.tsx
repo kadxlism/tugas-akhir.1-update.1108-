@@ -1,22 +1,37 @@
 import { useState } from "react";
+import { useAppData } from "@/contexts/AppDataContext";
 
 const AssignUser = () => {
-  const [projects] = useState([
-    { id: 1, name: "Website Redesign" },
-    { id: 2, name: "Mobile App" },
-    { id: 3, name: "ERP System" },
-  ]);
-  const [users] = useState([
-    { id: 1, name: "Budi" },
-    { id: 2, name: "Siti" },
-    { id: 3, name: "Andi" },
-  ]);
+  const { users, projects, setAssignments, assignments } = useAppData();
   const [selectedProject, setSelectedProject] = useState("");
   const [selectedUser, setSelectedUser] = useState("");
 
   const handleAssign = () => {
     if (selectedProject && selectedUser) {
-      alert(`User ${selectedUser} assigned to project ${selectedProject}!`);
+      // Cek apakah sudah ada assignment yang sama
+      const exists = assignments.some(
+        (a) =>
+          a.projectId === Number(selectedProject) &&
+          a.userId === Number(selectedUser)
+      );
+      if (!exists) {
+        setAssignments([
+          ...assignments,
+          {
+            projectId: Number(selectedProject),
+            userId: Number(selectedUser),
+          },
+        ]);
+        alert(
+          `User ${
+            users.find((u) => u.id === Number(selectedUser))?.name
+          } assigned to project ${
+            projects.find((p) => p.id === Number(selectedProject))?.name
+          }!`
+        );
+      } else {
+        alert("Assignment already exists!");
+      }
     }
   };
 
@@ -30,7 +45,7 @@ const AssignUser = () => {
       >
         <option value="">Select Project</option>
         {projects.map((p) => (
-          <option key={p.id} value={p.name}>
+          <option key={p.id} value={p.id}>
             {p.name}
           </option>
         ))}
@@ -43,7 +58,7 @@ const AssignUser = () => {
       >
         <option value="">Select User</option>
         {users.map((u) => (
-          <option key={u.id} value={u.name}>
+          <option key={u.id} value={u.id}>
             {u.name}
           </option>
         ))}
@@ -54,6 +69,17 @@ const AssignUser = () => {
       >
         Assign
       </button>
+      <div className="mt-6">
+        <h3 className="font-semibold mb-2">Current Assignments:</h3>
+        <ul className="list-disc pl-5">
+          {assignments.map((a, i) => (
+            <li key={i}>
+              {users.find((u) => u.id === a.userId)?.name} →{" "}
+              {projects.find((p) => p.id === a.projectId)?.name}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };
